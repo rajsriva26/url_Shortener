@@ -12,6 +12,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -68,5 +70,20 @@ public class UrlControllerTest {
         mockMvc.perform(get("/api/" + shortenCode))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void testMetricsReturnsTopDomains() throws Exception {
+        List<String> mockDomains = List.of(
+                "youtube.com: 2",
+                "udemy.com: 1",
+                "wikipedia.org: 1"
+        );
+
+        when(service.getTopDomains()).thenReturn(mockDomains);
+
+        mockMvc.perform(get("/api/metrics"))
+                .andExpect(status().isOk());
+    }
+
 
 }
